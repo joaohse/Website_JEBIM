@@ -578,9 +578,9 @@ if st.session_state["tipo_usuario"] == "admin":
         if empresas_opts:
             emp_doc = st.selectbox("Selecione a Empresa Destinatária", empresas_opts, format_func=lambda x: DADOS["empresas"][x]["nome"], key="sel_emp_doc")
             categoria = st.selectbox("Tipo de Documento (ISO 19650)", [
-                "BIM Mandate", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"
+                "PIB", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"
             ])
-            doc_nome = st.text_input("Título do Documento (Ex: Plano de Execução BIM - Revisão A)")
+            doc_nome = st.text_input("Título do Documento (Ex: Plano de Implementação BIM - Revisão A)")
             s_doc = st.text_input("Subtítulo / Descrição (Ex: Versão preliminar para homologação)")
             arquivo = st.file_uploader("Selecione o arquivo (PDF, DWG, XLSX, ZIP)", type=["pdf", "xlsx", "docx", "zip"])
             
@@ -650,7 +650,7 @@ with st.sidebar:
     
     lista_abas = [
         "Visão Geral",
-        "BIM Mandate",
+        "PIB",
         "BEP",
         "MIDP",
         "OIR",
@@ -737,7 +737,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
             </div>
         """, unsafe_allow_html=True)
     else:
-        # Se houver mais de um documento da mesma categoria, permite selecionar
         if len(docs_categoria) > 1:
             titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
             doc_selecionado_nome = st.selectbox("Selecione o documento para leitura:", titulos_docs, key=f"sel_view_{sigla}")
@@ -752,7 +751,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
         b64_conteudo = doc_atual.get('conteudo_b64', '')
         bytes_bin = base64.b64decode(b64_conteudo)
 
-        # Barra de ferramentas do documento
         col_bar1, col_bar2 = st.columns([3.5, 1.5])
         with col_bar1:
             st.markdown(f"""
@@ -775,7 +773,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
             )
 
-        # Visualizador / Leitor de Documentos (Embed PDF)
         if nome_arquivo.lower().endswith(".pdf"):
             pdf_display = f'<iframe class="pdf-viewer-frame" src="data:application/pdf;base64,{b64_conteudo}#toolbar=1&navpanes=1&scrollbar=1"></iframe>'
             st.markdown(pdf_display, unsafe_allow_html=True)
@@ -1090,13 +1087,13 @@ if menu_selecionado == "Visão Geral":
 # -------------------------------------------------------------
 # CONTEÚDO DAS ABAS DE GOVERNANÇA ISO 19650
 # -------------------------------------------------------------
-elif menu_selecionado == "BIM Mandate":
+elif menu_selecionado == "PIB":
     renderizar_modulo_documental(
-        sigla="BIM Mandate",
-        nome_completo="Mandato Institucional BIM",
-        descricao="Diretriz corporativa que estabelece a obrigatoriedade, princípios e padrões corporativos para adoção do BIM em todos os empreendimentos.",
+        sigla="PIB",
+        nome_completo="Plano de Implementação BIM",
+        descricao="Diretriz corporativa estratégica que estabelece o roteiro, metas, papéis e infraestrutura para a adoção da metodologia BIM na organização.",
         norma_ref="Diretriz Estratégica Institucional / ISO 19650-1",
-        objetivos="• Fixar metas corporativas para a metodologia BIM nos ciclos de projeto.<br>• Estabelecer papéis e responsabilidades institucionais da direção e equipas.<br>• Definir os requisitos mínimos de interoperabilidade e formato aberto (IFC/BCF)."
+        objetivos="• Fixar metas corporativas e cronograma da transformação digital.<br>• Definir papéis, responsabilidades e competências das equipas internas.<br>• Estabelecer os requisitos de hardware, software e infraestrutura tecnológica colaborativa."
     )
 
 elif menu_selecionado == "BEP":
@@ -1172,7 +1169,7 @@ elif menu_selecionado == "Entregáveis":
         </div>
     """, unsafe_allow_html=True)
 
-    categorias_disponiveis = ["Todos", "BIM Mandate", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"]
+    categorias_disponiveis = ["Todos", "PIB", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"]
     filtro_cat = st.radio(
         "Filtrar por Categoria",
         categorias_disponiveis,
