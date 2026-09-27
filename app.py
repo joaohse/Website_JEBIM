@@ -709,7 +709,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR PDF.JS VIA CANVAS)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR COM ZOOM FUNCIONAL E FULLSCREEN)
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
@@ -771,7 +771,7 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
             )
 
-        # VISUALIZADOR PDF VIA CANVAS (PDF.JS)
+        # LEITOR AVANÇADO PDF.JS (ZOOM CALIBRADO + FULLSCREEN + SEM BLOQUEIO EDGE)
         if nome_arquivo.lower().endswith(".pdf"):
             html_pdfjs = f"""
             <!DOCTYPE html>
@@ -786,15 +786,30 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         background: #F1F5F9;
                         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                     }}
+                    #viewer_wrapper {{
+                        display: flex;
+                        flex-direction: column;
+                        width: 100%;
+                        height: 850px;
+                        background: #1E293B;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        border: 1px solid #CBD5E1;
+                    }}
+                    #viewer_wrapper:fullscreen {{
+                        width: 100vw !important;
+                        height: 100vh !important;
+                        border-radius: 0 !important;
+                    }}
                     #toolbar {{
                         display: flex;
                         align-items: center;
                         justify-content: space-between;
                         background: #0A192F;
                         color: #FFFFFF;
-                        padding: 10px 16px;
-                        border-top-left-radius: 8px;
-                        border-top-right-radius: 8px;
+                        padding: 10px 18px;
+                        user-select: none;
+                        flex-shrink: 0;
                     }}
                     .btn-group {{
                         display: flex;
@@ -809,50 +824,58 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         border-radius: 6px;
                         cursor: pointer;
                         font-weight: 600;
-                        font-size: 0.82rem;
-                        transition: background 0.2s;
+                        font-size: 0.84rem;
+                        transition: all 0.2s;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
                     }}
                     .tool-btn:hover {{
                         background: #F26419;
                         border-color: #F26419;
                     }}
-                    #page_info {{
-                        font-size: 0.88rem;
+                    #page_info, #zoom_info {{
+                        font-size: 0.86rem;
                         font-weight: 600;
                         color: #E2E8F0;
                     }}
                     #pdf_container {{
+                        flex: 1;
                         width: 100%;
-                        height: 780px;
                         overflow: auto;
                         display: flex;
                         justify-content: center;
+                        align-items: flex-start;
                         background: #334155;
-                        padding: 18px 0;
-                        border-bottom-left-radius: 8px;
-                        border-bottom-right-radius: 8px;
+                        padding: 24px 0;
                     }}
                     canvas {{
-                        box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.45);
                         border-radius: 4px;
                         background: #FFFFFF;
+                        margin: 0 auto;
+                        display: block;
                     }}
                 </style>
             </head>
             <body>
-                <div id="toolbar">
-                    <div class="btn-group">
-                        <button class="tool-btn" id="prev_page">◀ Anterior</button>
-                        <span id="page_info">Página <span id="page_num">1</span> de <span id="page_count">-</span></span>
-                        <button class="tool-btn" id="next_page">Próxima ▶</button>
+                <div id="viewer_wrapper">
+                    <div id="toolbar">
+                        <div class="btn-group">
+                            <button class="tool-btn" id="prev_page">◀ Anterior</button>
+                            <span id="page_info">Página <span id="page_num">1</span> de <span id="page_count">-</span></span>
+                            <button class="tool-btn" id="next_page">Próxima ▶</button>
+                        </div>
+                        <div class="btn-group">
+                            <button class="tool-btn" id="zoom_out">🔍 -</button>
+                            <span id="zoom_info">130%</span>
+                            <button class="tool-btn" id="zoom_in">🔍 +</button>
+                            <button class="tool-btn" id="btn_fullscreen" style="margin-left: 10px; background: #F26419; border-color: #F26419;">⛶ Ecrã Inteiro</button>
+                        </div>
                     </div>
-                    <div class="btn-group">
-                        <button class="tool-btn" id="zoom_out">🔍 -</button>
-                        <button class="tool-btn" id="zoom_in">🔍 +</button>
+                    <div id="pdf_container">
+                        <canvas id="pdf_canvas"></canvas>
                     </div>
-                </div>
-                <div id="pdf_container">
-                    <canvas id="pdf_canvas"></canvas>
                 </div>
 
                 <script>
@@ -861,14 +884,16 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
 
                     let pdfDoc = null,
                         pageNum = 1,
-                        pageRendering = false,
-                        pageNumPending = null,
-                        scale = 1.35,
+                        scale = 1.30,
+                        currentRenderTask = null,
                         canvas = document.getElementById('pdf_canvas'),
                         ctx = canvas.getContext('2d');
 
                     function renderPage(num) {{
-                        pageRendering = true;
+                        if (currentRenderTask) {{
+                            currentRenderTask.cancel();
+                        }}
+
                         pdfDoc.getPage(num).then(function(page) {{
                             let viewport = page.getViewport({{scale: scale}});
                             canvas.height = viewport.height;
@@ -878,50 +903,60 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                                 canvasContext: ctx,
                                 viewport: viewport
                             }};
-                            let renderTask = page.render(renderContext);
-
-                            renderTask.promise.then(function() {{
-                                pageRendering = false;
-                                if (pageNumPending !== null) {{
-                                    renderPage(pageNumPending);
-                                    pageNumPending = null;
+                            
+                            currentRenderTask = page.render(renderContext);
+                            currentRenderTask.promise.then(function() {{
+                                currentRenderTask = null;
+                            }}).catch(function(err) {{
+                                if (err && err.name !== 'RenderingCancelledException') {{
+                                    console.error("Erro na renderização:", err);
                                 }}
                             }});
                         }});
+
                         document.getElementById('page_num').textContent = num;
+                        document.getElementById('zoom_info').textContent = Math.round(scale * 100) + '%';
                     }}
 
-                    function queueRenderPage(num) {{
-                        if (pageRendering) {{
-                            pageNumPending = num;
-                        }} else {{
-                            renderPage(num);
-                        }}
-                    }}
-
+                    // Controles de Paginação
                     document.getElementById('prev_page').addEventListener('click', function() {{
                         if (pageNum <= 1) return;
                         pageNum--;
-                        queueRenderPage(pageNum);
+                        renderPage(pageNum);
                     }});
 
                     document.getElementById('next_page').addEventListener('click', function() {{
                         if (pageNum >= pdfDoc.numPages) return;
                         pageNum++;
-                        queueRenderPage(pageNum);
+                        renderPage(pageNum);
                     }});
 
+                    // Controles de Zoom Operacionais
                     document.getElementById('zoom_in').addEventListener('click', function() {{
-                        scale += 0.2;
-                        queueRenderPage(pageNum);
+                        if (scale >= 3.0) return;
+                        scale = parseFloat((scale + 0.20).toFixed(2));
+                        renderPage(pageNum);
                     }});
 
                     document.getElementById('zoom_out').addEventListener('click', function() {{
-                        if (scale <= 0.8) return;
-                        scale -= 0.2;
-                        queueRenderPage(pageNum);
+                        if (scale <= 0.60) return;
+                        scale = parseFloat((scale - 0.20).toFixed(2));
+                        renderPage(pageNum);
                     }});
 
+                    // Botão de Fullscreen
+                    const wrapper = document.getElementById('viewer_wrapper');
+                    document.getElementById('btn_fullscreen').addEventListener('click', function() {{
+                        if (!document.fullscreenElement) {{
+                            wrapper.requestFullscreen().catch(err => {{
+                                alert("Não foi possível ativar o modo ecrã inteiro: " + err.message);
+                            }});
+                        }} else {{
+                            document.exitFullscreen();
+                        }}
+                    }});
+
+                    // Carregamento do documento
                     let loadingTask = pdfjsLib.getDocument({{data: pdfData}});
                     loadingTask.promise.then(function(pdfDoc_) {{
                         pdfDoc = pdfDoc_;
