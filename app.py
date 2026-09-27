@@ -387,6 +387,13 @@ st.markdown("""
         margin-bottom: 12px;
         box-shadow: 0 2px 8px rgba(10, 25, 47, 0.03);
     }
+    .pdf-viewer-frame {
+        width: 100%;
+        height: 800px;
+        border: 1px solid #CBD5E1;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -680,7 +687,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR SECÇÕES DOCUMENTAIS (ISO 19650)
+# FUNÇÃO PARA RENDERIZAR MÓDULO COM LEITOR EMBUTIDO (BIBLIOTECA)
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, objetivos):
     st.markdown(f"""
@@ -716,7 +723,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
         """, unsafe_allow_html=True)
 
     st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
-    st.markdown(f"<h3 style='color: #0A192F; font-weight: 800;'>📄 Documentos & Entregáveis Homologados ({sigla})</h3>", unsafe_allow_html=True)
 
     docs_categoria = [d for d in documentos if d.get("categoria") == sigla or sigla in d.get("titulo", "").upper()]
 
@@ -726,38 +732,55 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
                 <div style="font-size: 1.8rem; margin-bottom: 8px;">📑</div>
                 <div style="font-weight: 800; font-size: 1.05rem; color: #0A192F;">Documento em Fase de Estruturação / Homologação</div>
                 <div style="font-size: 0.85rem; color: #64748B; margin-top: 4px;">
-                    O documento de <b>{sigla}</b> está a ser desenvolvido com a equipa técnica. Assim que for concluído e validado, ficará disponível para descarregamento nesta secção.
+                    O documento de <b>{sigla}</b> está a ser desenvolvido com a equipa técnica. Assim que for concluído e homologado, o leitor interativo ficará disponível nesta secção.
                 </div>
             </div>
         """, unsafe_allow_html=True)
     else:
-        for doc in docs_categoria:
-            col_d1, col_d2 = st.columns([3.8, 1.2])
-            with col_d1:
-                t_doc = doc.get('titulo', sigla)
-                s_doc = doc.get('subtitulo', doc.get('nome_arquivo', ''))
-                dt_doc = doc.get('data_envio', '-')
-                st.markdown(f"""
-                    <div style="padding: 8px 0;">
-                        <div style="font-weight: 800; font-size: 1rem; color: #0A192F;">📄 {t_doc}</div>
-                        <div style="font-size: 0.85rem; color: #475569; margin-top: 3px;">{s_doc}</div>
-                        <div style="font-size: 0.78rem; color: #64748B; margin-top: 4px;">
-                            <span style="background: #F26419; color: #FFFFFF !important; padding: 2px 8px; border-radius: 4px; font-weight: 700;">Homologado</span>
-                            &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
-                        </div>
+        # Se houver mais de um documento da mesma categoria, permite selecionar
+        if len(docs_categoria) > 1:
+            titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
+            doc_selecionado_nome = st.selectbox("Selecione o documento para leitura:", titulos_docs, key=f"sel_view_{sigla}")
+            doc_atual = next(d for d in docs_categoria if d.get("titulo") == doc_selecionado_nome)
+        else:
+            doc_atual = docs_categoria[0]
+
+        t_doc = doc_atual.get('titulo', sigla)
+        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))
+        dt_doc = doc_atual.get('data_envio', '-')
+        nome_arquivo = doc_atual.get('nome_arquivo', f'{sigla}.pdf')
+        b64_conteudo = doc_atual.get('conteudo_b64', '')
+        bytes_bin = base64.b64decode(b64_conteudo)
+
+        # Barra de ferramentas do documento
+        col_bar1, col_bar2 = st.columns([3.5, 1.5])
+        with col_bar1:
+            st.markdown(f"""
+                <div style="padding: 4px 0 10px 0;">
+                    <div style="font-weight: 800; font-size: 1.1rem; color: #0A192F;">📖 {t_doc}</div>
+                    <div style="font-size: 0.85rem; color: #475569;">{s_doc}</div>
+                    <div style="font-size: 0.78rem; color: #64748B; margin-top: 2px;">
+                        <span style="background: #F26419; color: #FFFFFF !important; padding: 2px 8px; border-radius: 4px; font-weight: 700;">Homologado</span>
+                        &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
                     </div>
-                """, unsafe_allow_html=True)
-            with col_d2:
-                st.write("")
-                bytes_bin = base64.b64decode(doc['conteudo_b64'])
-                st.download_button(
-                    label="⬇️ Descarregar ficheiro",
-                    data=bytes_bin,
-                    file_name=doc.get('nome_arquivo', f'{sigla}.pdf'),
-                    use_container_width=True,
-                    key=f"dl_mod_{sigla}_{doc.get('titulo', '')}"
-                )
-            st.markdown("<div style='border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;'></div>", unsafe_allow_html=True)
+                </div>
+            """, unsafe_allow_html=True)
+        with col_bar2:
+            st.write("")
+            st.download_button(
+                label="⬇️ Baixar Cópia (PDF)",
+                data=bytes_bin,
+                file_name=nome_arquivo,
+                use_container_width=True,
+                key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
+            )
+
+        # Visualizador / Leitor de Documentos (Embed PDF)
+        if nome_arquivo.lower().endswith(".pdf"):
+            pdf_display = f'<iframe class="pdf-viewer-frame" src="data:application/pdf;base64,{b64_conteudo}#toolbar=1&navpanes=1&scrollbar=1"></iframe>'
+            st.markdown(pdf_display, unsafe_allow_html=True)
+        else:
+            st.info(f"O ficheiro '{nome_arquivo}' não está em formato PDF direto para visualização embutida. Utilize o botão acima para descarregar e abrir localmente.")
 
 # -------------------------------------------------------------
 # CONTEÚDO: VISÃO GERAL (DASHBOARD)
