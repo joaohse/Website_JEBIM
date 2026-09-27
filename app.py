@@ -388,13 +388,6 @@ st.markdown("""
         margin-bottom: 12px;
         box-shadow: 0 2px 8px rgba(10, 25, 47, 0.03);
     }
-    .pdf-viewer-frame {
-        width: 100%;
-        height: 850px;
-        border: 1px solid #CBD5E1;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -522,9 +515,9 @@ if st.session_state["tipo_usuario"] == "admin":
             id_sugestao = dados_emp_atual.get("identidade_sugestao", {})
             swot_atual = dados_emp_atual.get("swot", {})
             
-            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")
-            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")
-            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")
+            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")[cite: 14]
+            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")[cite: 14]
+            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")[cite: 14]
 
             padrao_sugestao_missao = id_sugestao.get("missao", "Desenvolver projetos integrados e gestão técnica com excelência orientada à metodologia BIM, transformando necessidades espaciais e operacionais em soluções arquitetónicas eficientes, sustentáveis e de alta previsibilidade construtiva.")
             padrao_sugestao_visao = id_sugestao.get("visao", "Consolidar-se como referência em maturidade digital e processos BIM integrados (ISO 19650), antecipando decisões executivas, otimizando custos e garantindo entregáveis de alto desempenho.")
@@ -617,8 +610,6 @@ if st.session_state["tipo_usuario"] == "admin":
                 st.info("Nenhum documento cadastrado para esta empresa.")
             else:
                 st.markdown(f"**Total de Documentos:** {len(docs_empresa)}")
-                
-                # Lista interativa para exclusão
                 for idx, doc in enumerate(docs_empresa):
                     c_del1, c_del2, c_del3 = st.columns([3.5, 1.5, 1])
                     with c_del1:
@@ -718,7 +709,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR COMPATÍVEL COM EDGE)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR PDF.JS VIA CANVAS - NUNCA BLOQUEADO)
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
@@ -746,14 +737,14 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
     else:
         if len(docs_categoria) > 1:
             titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
-            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")
+            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")[cite: 16]
             doc_atual = next(d for d in docs_categoria if d.get("titulo") == doc_selecionado_nome)
         else:
             doc_atual = docs_categoria[0]
 
-        t_doc = doc_atual.get('titulo', sigla)
-        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))
-        dt_doc = doc_atual.get('data_envio', '-')
+        t_doc = doc_atual.get('titulo', sigla)[cite: 16]
+        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))[cite: 16]
+        dt_doc = doc_atual.get('data_envio', '-')[cite: 16]
         nome_arquivo = doc_atual.get('nome_arquivo', f'{sigla}.pdf')
         b64_conteudo = doc_atual.get('conteudo_b64', '')
         bytes_bin = base64.b64decode(b64_conteudo)
@@ -769,7 +760,7 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
                     </div>
                 </div>
-            """, unsafe_allow_html=True)
+            """, unsafe_allow_html=True)[cite: 16]
         with col_bar2:
             st.write("")
             st.download_button(
@@ -778,37 +769,172 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 file_name=nome_arquivo,
                 use_container_width=True,
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
-            )
+            )[cite: 16]
 
-        # LEITOR UNIVERSAL COMPATÍVEL COM EDGE E CHROME (PDF.js / Blob Renderer)
+        # VISUALIZADOR PDF VIA CANVAS (PDF.JS) - COMPATÍVEL COM EDGE E CHROME
         if nome_arquivo.lower().endswith(".pdf"):
-            html_leitor = f"""
-                <div style="position: relative; width: 100%; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden; background: #525659; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-                    <iframe id="pdf_frame_{sigla}" style="width: 100%; height: 850px; border: none;" allow="fullscreen"></iframe>
+            html_pdfjs = f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+                <style>
+                    body {{
+                        margin: 0;
+                        padding: 0;
+                        background: #F1F5F9;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    }}
+                    #toolbar {{
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        background: #0A192F;
+                        color: #FFFFFF;
+                        padding: 10px 16px;
+                        border-top-left-radius: 8px;
+                        border-top-right-radius: 8px;
+                    }}
+                    .btn-group {{
+                        display: flex;
+                        gap: 8px;
+                        align-items: center;
+                    }}
+                    .tool-btn {{
+                        background: #1B263B;
+                        color: #FFFFFF;
+                        border: 1px solid #334155;
+                        padding: 6px 12px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        font-size: 0.82rem;
+                        transition: background 0.2s;
+                    }}
+                    .tool-btn:hover {{
+                        background: #F26419;
+                        border-color: #F26419;
+                    }}
+                    #page_info {{
+                        font-size: 0.88rem;
+                        font-weight: 600;
+                        color: #E2E8F0;
+                    }}
+                    #pdf_container {{
+                        width: 100%;
+                        height: 780px;
+                        overflow: auto;
+                        display: flex;
+                        justify-content: center;
+                        background: #334155;
+                        padding: 18px 0;
+                        border-bottom-left-radius: 8px;
+                        border-bottom-right-radius: 8px;
+                    }}
+                    canvas {{
+                        box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+                        border-radius: 4px;
+                        background: #FFFFFF;
+                    }}
+                </style>
+            </head>
+            <body>
+                <div id="toolbar">
+                    <div class="btn-group">
+                        <button class="tool-btn" id="prev_page">◀ Anterior</button>
+                        <span id="page_info">Página <span id="page_num">1</span> de <span id="page_count">-</span></span>
+                        <button class="tool-btn" id="next_page">Próxima ▶</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="tool-btn" id="zoom_out">🔍 -</button>
+                        <button class="tool-btn" id="zoom_in">🔍 +</button>
+                    </div>
                 </div>
+                <div id="pdf_container">
+                    <canvas id="pdf_canvas"></canvas>
+                </div>
+
                 <script>
-                    (function() {{
-                        try {{
-                            const b64 = "{b64_conteudo}";
-                            const byteCharacters = atob(b64);
-                            const byteNumbers = new Array(byteCharacters.length);
-                            for (let i = 0; i < byteCharacters.length; i++) {{
-                                byteNumbers[i] = byteCharacters.charCodeAt(i);
-                            }}
-                            const byteArray = new Uint8Array(byteNumbers);
-                            const blob = new Blob([byteArray], {{type: 'application/pdf'}});
-                            const fileURL = URL.createObjectURL(blob);
-                            const frame = document.getElementById("pdf_frame_{sigla}");
-                            if (frame) {{
-                                frame.src = fileURL + "#toolbar=1&navpanes=1&scrollbar=1";
-                            }}
-                        }} catch (e) {{
-                            console.error("Erro ao carregar visualizador PDF:", e);
+                    const pdfData = atob("{b64_conteudo}");
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+                    let pdfDoc = null,
+                        pageNum = 1,
+                        pageRendering = false,
+                        pageNumPending = null,
+                        scale = 1.35,
+                        canvas = document.getElementById('pdf_canvas'),
+                        ctx = canvas.getContext('2d');
+
+                    function renderPage(num) {{
+                        pageRendering = true;
+                        pdfDoc.getPage(num).then(function(page) {{
+                            let viewport = page.getViewport({{scale: scale}});
+                            canvas.height = viewport.height;
+                            canvas.width = viewport.width;
+
+                            let renderContext = {{
+                                canvasContext: ctx,
+                                viewport: viewport
+                            }};
+                            let renderTask = page.render(renderContext);
+
+                            renderTask.promise.then(function() {{
+                                pageRendering = false;
+                                if (pageNumPending !== null) {{
+                                    renderPage(pageNumPending);
+                                    pageNumPending = null;
+                                }}
+                            }});
+                        }});
+                        document.getElementById('page_num').textContent = num;
+                    }}
+
+                    function queueRenderPage(num) {{
+                        if (pageRendering) {{
+                            pageNumPending = num;
+                        }} else {{
+                            renderPage(num);
                         }}
-                    }})();
+                    }}
+
+                    document.getElementById('prev_page').addEventListener('click', function() {{
+                        if (pageNum <= 1) return;
+                        pageNum--;
+                        queueRenderPage(pageNum);
+                    }});
+
+                    document.getElementById('next_page').addEventListener('click', function() {{
+                        if (pageNum >= pdfDoc.numPages) return;
+                        pageNum++;
+                        queueRenderPage(pageNum);
+                    }});
+
+                    document.getElementById('zoom_in').addEventListener('click', function() {{
+                        scale += 0.2;
+                        queueRenderPage(pageNum);
+                    }});
+
+                    document.getElementById('zoom_out').addEventListener('click', function() {{
+                        if (scale <= 0.8) return;
+                        scale -= 0.2;
+                        queueRenderPage(pageNum);
+                    }});
+
+                    let loadingTask = pdfjsLib.getDocument({{data: pdfData}});
+                    loadingTask.promise.then(function(pdfDoc_) {{
+                        pdfDoc = pdfDoc_;
+                        document.getElementById('page_count').textContent = pdfDoc.numPages;
+                        renderPage(pageNum);
+                    }}).catch(function(error) {{
+                        console.error('Erro ao processar PDF:', error);
+                    }});
                 </script>
+            </body>
+            </html>
             """
-            st.components.v1.html(html_leitor, height=870)
+            st.components.v1.html(html_pdfjs, height=870)
         else:
             st.info(f"O ficheiro '{nome_arquivo}' não está em formato PDF direto para visualização embutida. Utilize o botão acima para descarregar.")
 
