@@ -392,6 +392,28 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
+# FUNÇÃO AUXILIAR PARA RENDERIZAR BADGE DE STATUS (ISO 19650)
+# -------------------------------------------------------------
+def get_status_badge(status):
+    status = status if status else "Published"
+    status_lower = status.lower()
+    
+    if status_lower == "wip":
+        bg_color = "#EAB308"  # Âmbar/Amarelo
+        texto = "WIP (Trabalho em Curso)"
+    elif status_lower == "shared":
+        bg_color = "#0284C7"  # Azul
+        texto = "Shared (Partilhado)"
+    elif status_lower == "archived":
+        bg_color = "#64748B"  # Cinzento
+        texto = "Archived (Arquivado)"
+    else:  # Published
+        bg_color = "#16A34A"  # Verde
+        texto = "Published (Publicado)"
+
+    return f'<span style="background: {bg_color}; color: #FFFFFF !important; padding: 3px 9px; border-radius: 4px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.03em;">{texto}</span>'
+
+# -------------------------------------------------------------
 # PAINEL DO ADMINISTRADOR (CONSULTORIA)
 # -------------------------------------------------------------
 if st.session_state["tipo_usuario"] == "admin":
@@ -515,9 +537,9 @@ if st.session_state["tipo_usuario"] == "admin":
             id_sugestao = dados_emp_atual.get("identidade_sugestao", {})
             swot_atual = dados_emp_atual.get("swot", {})
             
-            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")
-            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")
-            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")
+            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")[cite: 14]
+            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")[cite: 14]
+            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")[cite: 14]
 
             padrao_sugestao_missao = id_sugestao.get("missao", "Desenvolver projetos integrados e gestão técnica com excelência orientada à metodologia BIM, transformando necessidades espaciais e operacionais em soluções arquitetónicas eficientes, sustentáveis e de alta previsibilidade construtiva.")
             padrao_sugestao_visao = id_sugestao.get("visao", "Consolidar-se como referência em maturidade digital e processos BIM integrados (ISO 19650), antecipando decisões executivas, otimizando custos e garantindo entregáveis de alto desempenho.")
@@ -566,15 +588,23 @@ if st.session_state["tipo_usuario"] == "admin":
                         st.success("Identidade Estratégica e Matriz SWOT guardadas com sucesso!")
                         st.rerun()
 
-    # 4. Upload de Documentos
+    # 4. Upload de Documentos (com controle dos 4 Estados ISO 19650)
     with tab_doc:
         st.subheader("Subir Relatório ou Diretrizes para a Empresa")
         empresas_opts = list(DADOS.get("empresas", {}).keys())
         if empresas_opts:
             emp_doc = st.selectbox("Selecione a Empresa Destinatária", empresas_opts, format_func=lambda x: DADOS["empresas"][x]["nome"], key="sel_emp_doc")
-            categoria = st.selectbox("Tipo de Documento (ISO 19650)", [
-                "PIB", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"
-            ])
+            
+            c_doc1, c_doc2 = st.columns(2)
+            with c_doc1:
+                categoria = st.selectbox("Tipo de Documento", [
+                    "PIB", "BEP", "MIDP", "OIR", "AIR", "PIR", "EIR", "Geral"
+                ])
+            with c_doc2:
+                status_doc = st.selectbox("Estado do Documento (CDE / ISO 19650)", [
+                    "Published", "Shared", "WIP", "Archived"
+                ], help="WIP: Em elaboração | Shared: Em revisão/coordenação | Published: Oficial homologado | Archived: Histórico arquivado")
+
             doc_nome = st.text_input("Título do Documento (Ex: Plano de Implementação BIM - Revisão A)")
             s_doc = st.text_input("Subtítulo / Descrição (Ex: Versão preliminar para homologação)")
             arquivo = st.file_uploader("Selecione o arquivo (PDF, DWG, XLSX, ZIP)", type=["pdf", "xlsx", "docx", "zip"])
@@ -585,6 +615,7 @@ if st.session_state["tipo_usuario"] == "admin":
                     base64_str = base64.b64encode(bytes_data).decode("utf-8")
                     novo_doc = {
                         "categoria": categoria,
+                        "status": status_doc,
                         "titulo": doc_nome,
                         "subtitulo": s_doc,
                         "nome_arquivo": arquivo.name,
@@ -593,14 +624,14 @@ if st.session_state["tipo_usuario"] == "admin":
                     }
                     DADOS["empresas"][emp_doc].setdefault("documentos", []).append(novo_doc)
                     if salvar_dados(DADOS, SHA_ATUAL):
-                        st.success(f"Documento '{arquivo.name}' disponibilizado com sucesso!")
+                        st.success(f"Documento '{arquivo.name}' disponibilizado no estado [{status_doc}] com sucesso!")
                         st.rerun()
                 else:
                     st.warning("Forneça o título e selecione um arquivo.")
 
-    # 5. Gerir / Excluir Documentos Enviados Erroneamente
+    # 5. Gerir, Atualizar Estado e Excluir Documentos
     with tab_doc_del:
-        st.subheader("Excluir Documentos e Emissões")
+        st.subheader("Gerenciar Estado e Excluir Emissões")
         empresas_opts = list(DADOS.get("empresas", {}).keys())
         if empresas_opts:
             emp_sel_docs = st.selectbox("Selecione a Empresa", empresas_opts, format_func=lambda x: DADOS["empresas"][x]["nome"], key="sel_emp_gerir_docs")
@@ -609,16 +640,29 @@ if st.session_state["tipo_usuario"] == "admin":
             if not docs_empresa:
                 st.info("Nenhum documento cadastrado para esta empresa.")
             else:
-                st.markdown(f"**Total de Documentos:** {len(docs_empresa)}")
+                st.markdown(f"**Total de Documentos Registados:** {len(docs_empresa)}")
+                
+                lista_status = ["Published", "Shared", "WIP", "Archived"]
+                
                 for idx, doc in enumerate(docs_empresa):
-                    c_del1, c_del2, c_del3 = st.columns([3.5, 1.5, 1])
+                    c_del1, c_del2, c_del3, c_del4 = st.columns([3.2, 1.8, 1.4, 0.8])
                     with c_del1:
                         st.markdown(f"📄 **{doc.get('titulo', 'Documento')}** (`{doc.get('nome_arquivo', '')}`)")
                         st.caption(f"Categoria: **{doc.get('categoria', 'Geral')}** | Data: {doc.get('data_envio', '-')}")
                     with c_del2:
                         st.caption(doc.get('subtitulo', ''))
                     with c_del3:
-                        if st.button("🗑️ Excluir", key=f"btn_del_doc_{idx}", use_container_width=True):
+                        status_atual = doc.get("status", "Published")
+                        idx_sel = lista_status.index(status_atual) if status_atual in lista_status else 0
+                        novo_st = st.selectbox("Estado", lista_status, index=idx_sel, key=f"sel_st_doc_{idx}")
+                        if novo_st != status_atual:
+                            doc["status"] = novo_st
+                            if salvar_dados(DADOS, SHA_ATUAL):
+                                st.toast(f"Estado de '{doc.get('titulo')}' atualizado para {novo_st}!")
+                                st.rerun()
+                    with c_del4:
+                        st.write("")
+                        if st.button("🗑️", key=f"btn_del_doc_{idx}", help="Excluir documento definitivamente"):
                             DADOS["empresas"][emp_sel_docs]["documentos"].pop(idx)
                             if salvar_dados(DADOS, SHA_ATUAL):
                                 st.success("Documento removido com sucesso!")
@@ -709,7 +753,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR COM ZOOM FUNCIONAL E FULLSCREEN)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL COM BADGE CONTROLADO
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
@@ -737,17 +781,19 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
     else:
         if len(docs_categoria) > 1:
             titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
-            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")
+            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")[cite: 14]
             doc_atual = next(d for d in docs_categoria if d.get("titulo") == doc_selecionado_nome)
         else:
             doc_atual = docs_categoria[0]
 
         t_doc = doc_atual.get('titulo', sigla)
-        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))
-        dt_doc = doc_atual.get('data_envio', '-')
+        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))[cite: 15]
+        dt_doc = doc_atual.get('data_envio', '-')[cite: 15]
         nome_arquivo = doc_atual.get('nome_arquivo', f'{sigla}.pdf')
         b64_conteudo = doc_atual.get('conteudo_b64', '')
         bytes_bin = base64.b64decode(b64_conteudo)
+
+        status_badge_html = get_status_badge(doc_atual.get("status", "Published"))
 
         col_bar1, col_bar2 = st.columns([3.5, 1.5])
         with col_bar1:
@@ -755,9 +801,9 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 <div style="padding: 4px 0 10px 0;">
                     <div style="font-weight: 800; font-size: 1.1rem; color: #0A192F;">📖 {t_doc}</div>
                     <div style="font-size: 0.85rem; color: #475569;">{s_doc}</div>
-                    <div style="font-size: 0.78rem; color: #64748B; margin-top: 2px;">
-                        <span style="background: #F26419; color: #FFFFFF !important; padding: 2px 8px; border-radius: 4px; font-weight: 700;">Homologado</span>
-                        &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
+                    <div style="font-size: 0.78rem; color: #64748B; margin-top: 4px; display: flex; align-items: center; gap: 8px;">
+                        {status_badge_html}
+                        <span>• Disponibilizado em: {dt_doc}</span>
                     </div>
                 </div>
             """, unsafe_allow_html=True)
@@ -769,9 +815,9 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 file_name=nome_arquivo,
                 use_container_width=True,
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
-            )
+            )[cite: 15]
 
-        # LEITOR AVANÇADO PDF.JS (ZOOM CALIBRADO + FULLSCREEN + SEM BLOQUEIO EDGE)
+        # VISUALIZADOR PDF VIA CANVAS COM SUPORTE EDGE E FULLSCREEN
         if nome_arquivo.lower().endswith(".pdf"):
             html_pdfjs = f"""
             <!DOCTYPE html>
@@ -918,7 +964,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         document.getElementById('zoom_info').textContent = Math.round(scale * 100) + '%';
                     }}
 
-                    // Controles de Paginação
                     document.getElementById('prev_page').addEventListener('click', function() {{
                         if (pageNum <= 1) return;
                         pageNum--;
@@ -931,7 +976,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         renderPage(pageNum);
                     }});
 
-                    // Controles de Zoom Operacionais
                     document.getElementById('zoom_in').addEventListener('click', function() {{
                         if (scale >= 3.0) return;
                         scale = parseFloat((scale + 0.20).toFixed(2));
@@ -944,7 +988,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         renderPage(pageNum);
                     }});
 
-                    // Botão de Fullscreen
                     const wrapper = document.getElementById('viewer_wrapper');
                     document.getElementById('btn_fullscreen').addEventListener('click', function() {{
                         if (!document.fullscreenElement) {{
@@ -956,7 +999,6 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         }}
                     }});
 
-                    // Carregamento do documento
                     let loadingTask = pdfjsLib.getDocument({{data: pdfData}});
                     loadingTask.promise.then(function(pdfDoc_) {{
                         pdfDoc = pdfDoc_;
@@ -1372,13 +1414,16 @@ elif menu_selecionado == "Entregáveis":
                 s_doc = doc.get('subtitulo', doc.get('nome_arquivo', ''))
                 cat_doc = doc.get('categoria', 'Geral')
                 dt_doc = doc.get('data_envio', '-')
+                status_b = get_status_badge(doc.get("status", "Published"))
+                
                 st.markdown(f"""
                     <div style="padding: 8px 0;">
                         <div style="font-weight: 800; font-size: 1rem; color: #0A192F;">📄 {t_doc}</div>
                         <div style="font-size: 0.85rem; color: #475569; margin-top: 3px;">{s_doc}</div>
-                        <div style="font-size: 0.78rem; color: #64748B; margin-top: 4px;">
+                        <div style="font-size: 0.78rem; color: #64748B; margin-top: 6px; display: flex; align-items: center; gap: 8px;">
                             <span style="background: #0A192F; color: #FFFFFF !important; padding: 2px 8px; border-radius: 4px; font-weight: 700;">{cat_doc}</span>
-                            &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
+                            {status_b}
+                            <span>• Disponibilizado em: {dt_doc}</span>
                         </div>
                     </div>
                 """, unsafe_allow_html=True)
