@@ -515,9 +515,9 @@ if st.session_state["tipo_usuario"] == "admin":
             id_sugestao = dados_emp_atual.get("identidade_sugestao", {})
             swot_atual = dados_emp_atual.get("swot", {})
             
-            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")[cite: 14]
-            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")[cite: 14]
-            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")[cite: 14]
+            padrao_atual_missao = id_atual.get("missao", "Oferecer Conceito e Eficiência na Execução e Gestão de Projetos, Planejamento e Acompanhamento de Empreendimentos. Ser referência em entregas nos prazos estabelecidos e de acordo com melhores técnicas aplicáveis.")
+            padrao_atual_visao = id_atual.get("visao", "Buscar garantir que o projeto tenha soluções inteligentes, viabilidade na execução e supere as expectativas do cliente.")
+            padrao_atual_valores = id_atual.get("valores", "Ter compromisso de buscar soluções que tenham padrão de qualidade, sem esquecermos do melhor custo benefício. A arquitetura e a sustentabilidade se unem. Creditamos os valores considerados pelo cliente.")
 
             padrao_sugestao_missao = id_sugestao.get("missao", "Desenvolver projetos integrados e gestão técnica com excelência orientada à metodologia BIM, transformando necessidades espaciais e operacionais em soluções arquitetónicas eficientes, sustentáveis e de alta previsibilidade construtiva.")
             padrao_sugestao_visao = id_sugestao.get("visao", "Consolidar-se como referência em maturidade digital e processos BIM integrados (ISO 19650), antecipando decisões executivas, otimizando custos e garantindo entregáveis de alto desempenho.")
@@ -709,7 +709,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR PDF.JS VIA CANVAS - NUNCA BLOQUEADO)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR PDF.JS VIA CANVAS)
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
@@ -737,14 +737,14 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
     else:
         if len(docs_categoria) > 1:
             titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
-            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")[cite: 16]
+            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")
             doc_atual = next(d for d in docs_categoria if d.get("titulo") == doc_selecionado_nome)
         else:
             doc_atual = docs_categoria[0]
 
-        t_doc = doc_atual.get('titulo', sigla)[cite: 16]
-        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))[cite: 16]
-        dt_doc = doc_atual.get('data_envio', '-')[cite: 16]
+        t_doc = doc_atual.get('titulo', sigla)
+        s_doc = doc_atual.get('subtitulo', doc_atual.get('nome_arquivo', ''))
+        dt_doc = doc_atual.get('data_envio', '-')
         nome_arquivo = doc_atual.get('nome_arquivo', f'{sigla}.pdf')
         b64_conteudo = doc_atual.get('conteudo_b64', '')
         bytes_bin = base64.b64decode(b64_conteudo)
@@ -760,7 +760,7 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                         &nbsp;•&nbsp; Disponibilizado em: {dt_doc}
                     </div>
                 </div>
-            """, unsafe_allow_html=True)[cite: 16]
+            """, unsafe_allow_html=True)
         with col_bar2:
             st.write("")
             st.download_button(
@@ -769,9 +769,9 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 file_name=nome_arquivo,
                 use_container_width=True,
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
-            )[cite: 16]
+            )
 
-        # VISUALIZADOR PDF VIA CANVAS (PDF.JS) - COMPATÍVEL COM EDGE E CHROME
+        # VISUALIZADOR PDF VIA CANVAS (PDF.JS)
         if nome_arquivo.lower().endswith(".pdf"):
             html_pdfjs = f"""
             <!DOCTYPE html>
