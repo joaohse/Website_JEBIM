@@ -383,13 +383,14 @@ st.markdown("""
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 10px;
-        padding: 16px 20px;
+        padding: 24px 20px;
+        margin-top: 10px;
         margin-bottom: 12px;
         box-shadow: 0 2px 8px rgba(10, 25, 47, 0.03);
     }
     .pdf-viewer-frame {
         width: 100%;
-        height: 800px;
+        height: 850px;
         border: 1px solid #CBD5E1;
         border-radius: 10px;
         box-shadow: 0 4px 15px rgba(0,0,0,0.06);
@@ -506,7 +507,7 @@ if st.session_state["tipo_usuario"] == "admin":
                         st.success("Avaliação gravada e sincronizada com sucesso!")
                         st.rerun()
 
-    # 3. Gerir Identidade Estratégica (Atual vs Estado Proposto) & Análise SWOT
+    # 3. Gerir Identidade Estratégica & Análise SWOT
     with tab_swot:
         st.subheader("Configurar Identidade Estratégica & Análise SWOT")
         empresas_opts = list(DADOS.get("empresas", {}).keys())
@@ -687,9 +688,9 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO COM LEITOR EMBUTIDO (BIBLIOTECA)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (SEM CAIXAS INTERMEDIÁRIAS)
 # -------------------------------------------------------------
-def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, objetivos):
+def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
         <div style="margin-bottom: 20px;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -700,38 +701,14 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao, norma_ref, obj
         </div>
     """, unsafe_allow_html=True)
 
-    c1, c2 = st.columns([1.8, 1.2])
-    with c1:
-        st.markdown(f"""
-            <div class="swot-card" style="border-left: 4px solid #F26419;">
-                <div class="swot-title">📌 Âmbito & Diretrizes de Aplicação</div>
-                <div style="font-size: 0.86rem; color: #1B263B; line-height: 1.6; font-weight: 500;">
-                    {objetivos}
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-    with c2:
-        st.markdown(f"""
-            <div class="swot-card" style="border-left: 4px solid #0A192F;">
-                <div class="swot-title">📐 Referência Normativa</div>
-                <div style="font-size: 0.86rem; color: #1B263B; line-height: 1.6; font-weight: 500;">
-                    <b>Padrão:</b> {norma_ref}<br>
-                    <b>Governança:</b> Gestão da Informação em BIM<br>
-                    <b>Responsável:</b> Consultoria JE BIM Management
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
-
     docs_categoria = [d for d in documentos if d.get("categoria") == sigla or sigla in d.get("titulo", "").upper()]
 
     if not docs_categoria:
         st.markdown(f"""
-            <div class="doc-box" style="text-align: center; padding: 30px 20px;">
-                <div style="font-size: 1.8rem; margin-bottom: 8px;">📑</div>
-                <div style="font-weight: 800; font-size: 1.05rem; color: #0A192F;">Documento em Fase de Estruturação / Homologação</div>
-                <div style="font-size: 0.85rem; color: #64748B; margin-top: 4px;">
+            <div class="doc-box" style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">📑</div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: #0A192F;">Documento em Fase de Estruturação / Homologação</div>
+                <div style="font-size: 0.88rem; color: #64748B; margin-top: 6px;">
                     O documento de <b>{sigla}</b> está a ser desenvolvido com a equipa técnica. Assim que for concluído e homologado, o leitor interativo ficará disponível nesta secção.
                 </div>
             </div>
@@ -1091,63 +1068,49 @@ elif menu_selecionado == "PIB":
     renderizar_modulo_documental(
         sigla="PIB",
         nome_completo="Plano de Implementação BIM",
-        descricao="Diretriz corporativa estratégica que estabelece o roteiro, metas, papéis e infraestrutura para a adoção da metodologia BIM na organização.",
-        norma_ref="Diretriz Estratégica Institucional / ISO 19650-1",
-        objetivos="• Fixar metas corporativas e cronograma da transformação digital.<br>• Definir papéis, responsabilidades e competências das equipas internas.<br>• Estabelecer os requisitos de hardware, software e infraestrutura tecnológica colaborativa."
+        descricao="Diretriz corporativa estratégica que estabelece o roteiro, metas, papéis e infraestrutura para a adoção da metodologia BIM na organização."
     )
 
 elif menu_selecionado == "BEP":
     renderizar_modulo_documental(
         sigla="BEP",
         nome_completo="BIM Execution Plan (Plano de Execução BIM)",
-        descricao="Documento orientador que especifica a operacionalização dos requisitos de modelação, coordenação e entrega de informação pelas equipas envolvidas.",
-        norma_ref="ISO 19650-2 (Cláusula 5.3 & 5.4)",
-        objetivos="• Detalhar os fluxos de trabalho, software utilizado e versões adotadas.<br>• Mapear a matriz de responsabilidades e níveis de necessidade de informação (LOIN/LOD).<br>• Definir os procedimentos de controlo de qualidade e deteção de interferências."
+        descricao="Documento orientador que especifica a operacionalização dos requisitos de modelação, coordenação e entrega de informação pelas equipas envolvidas."
     )
 
 elif menu_selecionado == "MIDP":
     renderizar_modulo_documental(
         sigla="MIDP",
         nome_completo="Master Information Delivery Plan",
-        descricao="Plano Diretor de Entrega de Informação que consolida o cronograma das entregas de modelos, desenhos, especificações e relatórios de todas as disciplinas.",
-        norma_ref="ISO 19650-2 (Cláusula 5.4.5)",
-        objetivos="• Integrar os Planos Individuais de Entrega de Tarefas (TIDP).<br>• Assegurar a coerência temporal entre entregáveis de arquitetura e especialidades.<br>• Vincular datas de entrega aos marcos de decisão do cliente."
+        descricao="Plano Diretor de Entrega de Informação que consolida o cronograma das entregas de modelos, desenhos, especificações e relatórios de todas as disciplinas."
     )
 
 elif menu_selecionado == "OIR":
     renderizar_modulo_documental(
         sigla="OIR",
         nome_completo="Organizational Information Requirements",
-        descricao="Requisitos de Informação da Organização que decorrem dos objetivos estratégicos corporativos e das metas de gestão a nível empresarial.",
-        norma_ref="ISO 19650-1 (Cláusula 5.1)",
-        objetivos="• Alinhar os dados recolhidos no modelo com o plano estratégico do negócio.<br>• Fornecer indicadores para análise financeira, sustentabilidade e conformidade.<br>• Garantir a continuidade de informação para apoio a auditorias de gestão."
+        descricao="Requisitos de Informação da Organização que decorrem dos objetivos estratégicos corporativos e das metas de gestão a nível empresarial."
     )
 
 elif menu_selecionado == "AIR":
     renderizar_modulo_documental(
         sigla="AIR",
         nome_completo="Asset Information Requirements",
-        descricao="Requisitos de Informação do Ativo que estabelecem os dados operacionais e de manutenção necessários para a fase de exploração do edifício (Facility Management).",
-        norma_ref="ISO 19650-1 & ISO 19650-3",
-        objetivos="• Especificar propriedades técnicas, garantias e códigos de manutenção dos equipamentos.<br>• Estruturar a passagem do modelo de construção (PIM) para o modelo de operação (AIM).<br>• Reduzir os custos de ciclo de vida através da integração com plataformas GMAO/FM."
+        descricao="Requisitos de Informação do Ativo que estabelecem os dados operacionais e de manutenção necessários para a fase de exploração do edifício (Facility Management)."
     )
 
 elif menu_selecionado == "PIR":
     renderizar_modulo_documental(
         sigla="PIR",
         nome_completo="Project Information Requirements",
-        descricao="Requisitos de Informação do Projeto que explicitam as informações críticas necessárias para apoiar decisões estratégicas em cada marco de aprovação do projeto.",
-        norma_ref="ISO 19650-1 (Cláusula 5.2)",
-        objetivos="• Estabelecer as questões estratégicas a responder em cada fase de desenvolvimento.<br>• Estruturar os pontos de controlo para validação de custos, prazos e conformidade regulamentar.<br>• Servir de base para a redação dos requisitos contratuais de contratação."
+        descricao="Requisitos de Informação do Projeto que explicitam as informações críticas necessárias para apoiar decisões estratégicas em cada marco de aprovação do projeto."
     )
 
 elif menu_selecionado == "EIR":
     renderizar_modulo_documental(
         sigla="EIR",
         nome_completo="Exchange Information Requirements",
-        descricao="Caderno de encargos e requisitos de contratação BIM que define formalmente o que, quando e em que formato cada disciplina deve entregar os seus dados.",
-        norma_ref="ISO 19650-2 (Cláusula 5.2)",
-        objetivos="• Estabelecer padrões técnicos obrigatórios nos contratos de projetistas externos.<br>• Definir sistemas de coordenadas partilhadas, matriz de atributos e convenções de nomenclatura.<br>• Regular o funcionamento do Ambiente Comum de Dados (CDE)."
+        descricao="Caderno de encargos e requisitos de contratação BIM que define formalmente o que, quando e em que formato cada disciplina deve entregar os seus dados."
     )
 
 # -------------------------------------------------------------
