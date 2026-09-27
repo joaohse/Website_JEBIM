@@ -407,12 +407,13 @@ if st.session_state["tipo_usuario"] == "admin":
         logout()
 
     st.title("Painel de Gestão & Diagnóstico BIM (Admin)")
-    tab_cad, tab_av, tab_swot, tab_doc, tab_del = st.tabs([
+    tab_cad, tab_av, tab_swot, tab_doc, tab_doc_del, tab_del = st.tabs([
         "➕ Registar Empresa", 
         "📝 Inserir Nova Avaliação", 
         "🎯 Identidade & SWOT",
         "📁 Upload de Documentos", 
-        "🗑️ Eliminar Empresa"
+        "🗑️ Gerir / Excluir Documentos",
+        "⚠️ Eliminar Empresa"
     ])
     
     # 1. Registar Empresa
@@ -604,7 +605,36 @@ if st.session_state["tipo_usuario"] == "admin":
                 else:
                     st.warning("Forneça o título e selecione um arquivo.")
 
-    # 5. Eliminar Empresa
+    # 5. Gerir / Excluir Documentos Enviados Erroneamente
+    with tab_doc_del:
+        st.subheader("Excluir Documentos e Emissões")
+        empresas_opts = list(DADOS.get("empresas", {}).keys())
+        if empresas_opts:
+            emp_sel_docs = st.selectbox("Selecione a Empresa", empresas_opts, format_func=lambda x: DADOS["empresas"][x]["nome"], key="sel_emp_gerir_docs")
+            docs_empresa = DADOS["empresas"][emp_sel_docs].get("documentos", [])
+            
+            if not docs_empresa:
+                st.info("Nenhum documento cadastrado para esta empresa.")
+            else:
+                st.markdown(f"**Total de Documentos:** {len(docs_empresa)}")
+                
+                # Lista interativa para exclusão
+                for idx, doc in enumerate(docs_empresa):
+                    c_del1, c_del2, c_del3 = st.columns([3.5, 1.5, 1])
+                    with c_del1:
+                        st.markdown(f"📄 **{doc.get('titulo', 'Documento')}** (`{doc.get('nome_arquivo', '')}`)")
+                        st.caption(f"Categoria: **{doc.get('categoria', 'Geral')}** | Data: {doc.get('data_envio', '-')}")
+                    with c_del2:
+                        st.caption(doc.get('subtitulo', ''))
+                    with c_del3:
+                        if st.button("🗑️ Excluir", key=f"btn_del_doc_{idx}", use_container_width=True):
+                            DADOS["empresas"][emp_sel_docs]["documentos"].pop(idx)
+                            if salvar_dados(DADOS, SHA_ATUAL):
+                                st.success("Documento removido com sucesso!")
+                                st.rerun()
+                    st.markdown("<hr style='margin: 8px 0; border: none; border-top: 1px solid #E2E8F0;'>", unsafe_allow_html=True)
+
+    # 6. Eliminar Empresa
     with tab_del:
         st.subheader("Eliminar Empresa")
         empresas_opts = list(DADOS.get("empresas", {}).keys())
@@ -688,7 +718,7 @@ html_topo_exec = f"""
 st.markdown(html_topo_exec, unsafe_allow_html=True)
 
 # -------------------------------------------------------------
-# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (SEM CAIXAS INTERMEDIÁRIAS)
+# FUNÇÃO PARA RENDERIZAR MÓDULO DOCUMENTAL (LEITOR COMPATÍVEL COM EDGE)
 # -------------------------------------------------------------
 def renderizar_modulo_documental(sigla, nome_completo, descricao):
     st.markdown(f"""
@@ -716,7 +746,7 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
     else:
         if len(docs_categoria) > 1:
             titulos_docs = [d.get("titulo", sigla) for d in docs_categoria]
-            doc_selecionado_nome = st.selectbox("Selecione o documento para leitura:", titulos_docs, key=f"sel_view_{sigla}")
+            doc_selecionado_nome = st.selectbox("Selecione a revisão / emissão para leitura:", titulos_docs, key=f"sel_view_{sigla}")
             doc_atual = next(d for d in docs_categoria if d.get("titulo") == doc_selecionado_nome)
         else:
             doc_atual = docs_categoria[0]
@@ -750,11 +780,37 @@ def renderizar_modulo_documental(sigla, nome_completo, descricao):
                 key=f"dl_viewer_{sigla}_{doc_atual.get('titulo', '')}"
             )
 
+        # LEITOR UNIVERSAL COMPATÍVEL COM EDGE E CHROME (PDF.js / Blob Renderer)
         if nome_arquivo.lower().endswith(".pdf"):
-            pdf_display = f'<iframe class="pdf-viewer-frame" src="data:application/pdf;base64,{b64_conteudo}#toolbar=1&navpanes=1&scrollbar=1"></iframe>'
-            st.markdown(pdf_display, unsafe_allow_html=True)
+            html_leitor = f"""
+                <div style="position: relative; width: 100%; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden; background: #525659; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                    <iframe id="pdf_frame_{sigla}" style="width: 100%; height: 850px; border: none;" allow="fullscreen"></iframe>
+                </div>
+                <script>
+                    (function() {{
+                        try {{
+                            const b64 = "{b64_conteudo}";
+                            const byteCharacters = atob(b64);
+                            const byteNumbers = new Array(byteCharacters.length);
+                            for (let i = 0; i < byteCharacters.length; i++) {{
+                                byteNumbers[i] = byteCharacters.charCodeAt(i);
+                            }}
+                            const byteArray = new Uint8Array(byteNumbers);
+                            const blob = new Blob([byteArray], {{type: 'application/pdf'}});
+                            const fileURL = URL.createObjectURL(blob);
+                            const frame = document.getElementById("pdf_frame_{sigla}");
+                            if (frame) {{
+                                frame.src = fileURL + "#toolbar=1&navpanes=1&scrollbar=1";
+                            }}
+                        }} catch (e) {{
+                            console.error("Erro ao carregar visualizador PDF:", e);
+                        }}
+                    }})();
+                </script>
+            """
+            st.components.v1.html(html_leitor, height=870)
         else:
-            st.info(f"O ficheiro '{nome_arquivo}' não está em formato PDF direto para visualização embutida. Utilize o botão acima para descarregar e abrir localmente.")
+            st.info(f"O ficheiro '{nome_arquivo}' não está em formato PDF direto para visualização embutida. Utilize o botão acima para descarregar.")
 
 # -------------------------------------------------------------
 # CONTEÚDO: VISÃO GERAL (DASHBOARD)
