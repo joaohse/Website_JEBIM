@@ -210,36 +210,41 @@ if not st.session_state["usuario_logado"]:
                 unsafe_allow_html=True
             )
 
-        # Texto central acima do login: PGBIM maior e alinhado exato ao subtítulo
-       st.markdown("""
+    # Título centralizado e enquadrado exatamente na largura do subtítulo
+    st.markdown(
+        """
         <div style="display: flex; justify-content: center; width: 100%; margin-top: 35px; margin-bottom: 25px;">
             <div style="display: inline-flex; flex-direction: column; align-items: stretch;">
                 <h1 style="
-                    font-size: 4.5rem;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    font-size: 4.1rem;
                     font-weight: 800;
                     line-height: 0.95;
                     margin: 0 0 8px 0;
                     padding: 0;
                     color: #ffffff;
                     text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-                    white-space: nowrap;
-                    text-align: center;
-                ">PGBIM</h1>
+                    width: 100%;
+                ">
+                    <span>P</span><span>G</span><span>B</span><span>I</span><span>M</span>
+                </h1>
                 <p style="
                     color: #cbd5e1;
-                    font-size: 1.05rem;
+                    font-size: 1.15rem;
                     font-weight: 500;
                     margin: 0;
                     padding: 0;
-                    width: 100%;
-                    text-align: justify;
-                    text-align-last: justify;
                     white-space: nowrap;
+                    text-align: center;
                     text-shadow: 0 2px 6px rgba(0,0,0,0.6);
                 ">Sua Plataforma de Gestão BIM</p>
             </div>
         </div>
-    """, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True
+    )
 
     c1, c2, c3 = st.columns([1, 1.15, 1])
     with c2:
