@@ -218,7 +218,7 @@ if not st.session_state["usuario_logado"]:
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    font-size: 5rem;
+                    font-size: 5.2rem;
                     font-weight: 800;
                     line-height: 0.95;
                     margin: 0 0 8px 0;
