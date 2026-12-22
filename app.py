@@ -210,11 +210,31 @@ if not st.session_state["usuario_logado"]:
                 unsafe_allow_html=True
             )
 
-    # Texto central acima do login (mesmo formato original)
+    # Texto central acima do login: PGBIM enquadrado na largura exata do subtítulo
     st.markdown("""
         <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
-            <h1 style="font-size: 2.3rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 4px; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);">PGBIM</h1>
-            <p style="color: #cbd5e1; font-size: 1.1rem; margin-top: 0px; text-shadow: 0 2px 6px rgba(0,0,0,0.6);">Sua Plataforma de Gestão BIM</p>
+            <div style="display: inline-block; text-align: center;">
+                <h1 style="
+                    font-size: 3.3rem;
+                    font-weight: 800;
+                    line-height: 1.0;
+                    margin: 0 0 6px 0;
+                    padding: 0;
+                    color: #ffffff;
+                    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+                    text-align: justify;
+                    text-align-last: justify;
+                    width: 100%;
+                ">PGBIM</h1>
+                <p style="
+                    color: #cbd5e1;
+                    font-size: 1.1rem;
+                    margin: 0;
+                    padding: 0;
+                    white-space: nowrap;
+                    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+                ">Sua Plataforma de Gestão BIM</p>
+            </div>
         </div>
     """, unsafe_allow_html=True)
 
