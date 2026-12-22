@@ -720,7 +720,7 @@ if st.session_state["tipo_usuario"] == "admin":
     st.stop()
 
 # -------------------------------------------------------------
-# ÁREA DO CLIENTE (PLATAFORMA PGBIM)
+# ÁREA DO CLIENTE (PLATAFORMA PGBIM - 5 MÓDULOS)
 # -------------------------------------------------------------
 empresa_id = st.session_state["usuario_logado"]
 empresa_dados = DADOS.get("empresas", {}).get(empresa_id, {})
@@ -750,141 +750,294 @@ else:
 
 st.sidebar.markdown(f"**Empresa:** {nome_empresa}")
 menu = st.sidebar.radio(
-    "Navegação",
-    ["📊 Dashboard & Maturidade", "🎯 Identidade & SWOT", "📁 Documentos (CDE)"]
+    "Módulos PGBIM",
+    [
+        "📊 1. Diagnóstico & Documentação",
+        "🧱 2. Templates & Bibliotecas",
+        "🎓 3. Treinamento & Capacitação",
+        "🚀 4. Projeto Piloto",
+        "📈 5. Monitoramento & KPIs"
+    ]
 )
 st.sidebar.markdown("---")
 if st.sidebar.button("Terminar Sessão", use_container_width=True):
     logout()
 
-if menu == "📊 Dashboard & Maturidade":
+# -------------------------------------------------------------
+# MÓDULO 1: DIAGNÓSTICO & DOCUMENTAÇÃO
+# -------------------------------------------------------------
+if menu == "📊 1. Diagnóstico & Documentação":
     st.title(f"PGBIM — {nome_empresa}")
-    if not avaliacoes:
-        st.info("Ainda não há avaliações de maturidade BIM registradas para esta empresa.")
-    else:
-        ultima = avaliacoes[-1]
-        c1, c2, c3, c4 = st.columns(4)
-        with c1:
-            st.markdown(f"""
-                <div class="metric-card">
-                    <div class="metric-title">MÉDIA GLOBAL</div>
-                    <div class="metric-value">{ultima.get('media_global', 0)} / 40</div>
-                    <div class="metric-sub">Ciclo: {ultima.get('ciclo', '-')}</div>
-                </div>
-            """, unsafe_allow_html=True)
-        with c2:
-            st.markdown(f"""
-                <div class="metric-card">
-                    <div class="metric-title">NÍVEL DE MATURIDADE</div>
-                    <div class="metric-value" style="font-size: 1.35rem;">{ultima.get('nivel', '-')}</div>
-                    <div class="metric-sub">Matriz Succar</div>
-                </div>
-            """, unsafe_allow_html=True)
-        with c3:
-            st.markdown(f"""
-                <div class="metric-card">
-                    <div class="metric-title">CICLOS AVALIADOS</div>
-                    <div class="metric-value">{len(avaliacoes)}</div>
-                    <div class="metric-sub">Último: {ultima.get('data', '-')}</div>
-                </div>
-            """, unsafe_allow_html=True)
-        with c4:
-            st.markdown(f"""
-                <div class="metric-card">
-                    <div class="metric-title">DOCUMENTOS CDE</div>
-                    <div class="metric-value">{len(documentos)}</div>
-                    <div class="metric-sub">Repositório ISO 19650</div>
-                </div>
-            """, unsafe_allow_html=True)
+    tab_dash, tab_swot, tab_docs = st.tabs([
+        "📊 Dashboard & Maturidade",
+        "🎯 Identidade & SWOT",
+        "📁 Documentos (CDE)"
+    ])
 
-        st.markdown("<br>", unsafe_allow_html=True)
-        categorias = [
-            "Software", "Hardware", "Rede / Infra",
-            "Recursos", "Fluxo", "Produtos",
-            "Políticas", "Modelagem", "Colaboração", "Integração"
-        ]
-        valores = [
-            ultima.get("software", 0), ultima.get("hardware", 0), ultima.get("rede", 0),
-            ultima.get("recursos", 0), ultima.get("fluxo", 0), ultima.get("produtos", 0),
-            ultima.get("politicas", 0), ultima.get("estagio_modelagem", 0),
-            ultima.get("estagio_colaboracao", 0), ultima.get("estagio_integracao", 0)
-        ]
+    with tab_dash:
+        if not avaliacoes:
+            st.info("Ainda não há avaliações de maturidade BIM registradas para esta empresa.")
+        else:
+            ultima = avaliacoes[-1]
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-title">MÉDIA GLOBAL</div>
+                        <div class="metric-value">{ultima.get('media_global', 0)} / 40</div>
+                        <div class="metric-sub">Ciclo: {ultima.get('ciclo', '-')}</div>
+                    </div>
+                """, unsafe_allow_html=True)
+            with c2:
+                st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-title">NÍVEL DE MATURIDADE</div>
+                        <div class="metric-value" style="font-size: 1.35rem;">{ultima.get('nivel', '-')}</div>
+                        <div class="metric-sub">Matriz Succar</div>
+                    </div>
+                """, unsafe_allow_html=True)
+            with c3:
+                st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-title">CICLOS AVALIADOS</div>
+                        <div class="metric-value">{len(avaliacoes)}</div>
+                        <div class="metric-sub">Último: {ultima.get('data', '-')}</div>
+                    </div>
+                """, unsafe_allow_html=True)
+            with c4:
+                st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-title">DOCUMENTOS CDE</div>
+                        <div class="metric-value">{len(documentos)}</div>
+                        <div class="metric-sub">Repositório ISO 19650</div>
+                    </div>
+                """, unsafe_allow_html=True)
 
-        fig = go.Figure()
-        fig.add_trace(go.Scatterpolar(
-            r=valores + [valores[0]],
-            theta=categorias + [categorias[0]],
-            fill='toself',
-            name=ultima.get("ciclo", "Atual"),
-            line=dict(color='#F26419', width=3),
-            fillcolor='rgba(242, 100, 25, 0.2)'
+            st.markdown("<br>", unsafe_allow_html=True)
+            categorias = [
+                "Software", "Hardware", "Rede / Infra",
+                "Recursos", "Fluxo", "Produtos",
+                "Políticas", "Modelagem", "Colaboração", "Integração"
+            ]
+            valores = [
+                ultima.get("software", 0), ultima.get("hardware", 0), ultima.get("rede", 0),
+                ultima.get("recursos", 0), ultima.get("fluxo", 0), ultima.get("produtos", 0),
+                ultima.get("politicas", 0), ultima.get("estagio_modelagem", 0),
+                ultima.get("estagio_colaboracao", 0), ultima.get("estagio_integracao", 0)
+            ]
+
+            fig = go.Figure()
+            fig.add_trace(go.Scatterpolar(
+                r=valores + [valores[0]],
+                theta=categorias + [categorias[0]],
+                fill='toself',
+                name=ultima.get("ciclo", "Atual"),
+                line=dict(color='#F26419', width=3),
+                fillcolor='rgba(242, 100, 25, 0.2)'
+            ))
+            fig.update_layout(
+                polar=dict(radialaxis=dict(visible=True, range=[0, 40])),
+                showlegend=True,
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+                margin=dict(l=40, r=40, t=40, b=40),
+                height=430
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+    with tab_swot:
+        st.subheader("Identidade Estratégica & Análise SWOT")
+        id_atual = empresa_dados.get("identidade_atual", {})
+        id_sug = empresa_dados.get("identidade_sugestao", {})
+        swot = empresa_dados.get("swot", {})
+
+        col_a, col_b = st.columns(2)
+        with col_a:
+            st.markdown("#### 🏛️ Estado Atual")
+            st.markdown(f"**Missão:** {id_atual.get('missao', 'Não definida.')}")
+            st.markdown(f"**Visão:** {id_atual.get('visao', 'Não definida.')}")
+            st.markdown(f"**Valores:**\n\n{id_atual.get('valores', 'Não definidos.')}")
+        with col_b:
+            st.markdown("#### 💡 Estado Proposto (BIM)")
+            st.markdown(f"**Missão:** {id_sug.get('missao', 'Não definida.')}")
+            st.markdown(f"**Visão:** {id_sug.get('visao', 'Não definida.')}")
+            st.markdown(f"**Valores:**\n\n{id_sug.get('valores', 'Não definidos.')}")
+
+        st.markdown("---")
+        st.markdown("#### 📊 Matriz SWOT")
+        sc1, sc2 = st.columns(2)
+        with sc1:
+            st.markdown(f'<div class="swot-card"><div class="swot-title">🟢 Forças</div>{swot.get("forcas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+            st.markdown("<br>", unsafe_allow_html=True)
+            st.markdown(f'<div class="swot-card"><div class="swot-title">🟡 Fraquezas</div>{swot.get("fraquezas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+        with sc2:
+            st.markdown(f'<div class="swot-card"><div class="swot-title">🔵 Oportunidades</div>{swot.get("oportunidades", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+            st.markdown("<br>", unsafe_allow_html=True)
+            st.markdown(f'<div class="swot-card"><div class="swot-title">🔴 Ameaças</div>{swot.get("ameacas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+
+    with tab_docs:
+        st.subheader("Repositório de Documentos (CDE / ISO 19650)")
+        if not documentos:
+            st.info("Nenhum documento disponível até o momento.")
+        else:
+            for idx, doc in enumerate(documentos):
+                st.markdown(
+                    f"""
+                    <div class="doc-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:1.05rem;">📄 {doc.get('titulo', 'Documento')}</strong>
+                            {get_status_badge(doc.get('status', 'Published'))}
+                        </div>
+                        <div style="color:#475569; font-size:0.9rem; margin-top:6px;">{doc.get('subtitulo', '')}</div>
+                        <div style="color:#64748B; font-size:0.8rem; margin-top:8px;">
+                            Categoria: <strong>{doc.get('categoria', 'Geral')}</strong> | Arquivo: <code>{doc.get('nome_arquivo', '')}</code> | Enviado em: {doc.get('data_envio', '-')}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                conteudo_b64 = doc.get("conteudo_b64", "")
+                if conteudo_b64:
+                    st.download_button(
+                        label=f"⬇️ Baixar {doc.get('nome_arquivo', 'arquivo')}",
+                        data=base64.b64decode(conteudo_b64),
+                        file_name=doc.get("nome_arquivo", "documento.pdf"),
+                        key=f"dl_doc_{idx}"
+                    )
+
+# -------------------------------------------------------------
+# MÓDULO 2: TEMPLATES & BIBLIOTECAS
+# -------------------------------------------------------------
+elif menu == "🧱 2. Templates & Bibliotecas":
+    st.title("Módulo 2 — Templates & Bibliotecas")
+    st.caption(f"Ativos padronizados e modelos de referência para **{nome_empresa}**")
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">TEMPLATES REVIT / CAD</div>
+                <div class="metric-value">Em breve</div>
+                <div class="metric-sub">Arquitetura, Estrutura e MEP</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c2:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">FAMÍLIAS PARAMÉTRICAS</div>
+                <div class="metric-value">Em breve</div>
+                <div class="metric-sub">Biblioteca padronizada por disciplina</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c3:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">CHECKLISTS & PADRÕES</div>
+                <div class="metric-value">Em breve</div>
+                <div class="metric-sub">Nomenclatura ISO 19650 e BEP</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.info("Este módulo concentrará os templates homologados, famílias paramétricas, mapas de nomenclatura e checklists de qualidade da sua equipe.")
+
+# -------------------------------------------------------------
+# MÓDULO 3: TREINAMENTO & CAPACITAÇÃO
+# -------------------------------------------------------------
+elif menu == "🎓 3. Treinamento & Capacitação":
+    st.title("Módulo 3 — Treinamento & Capacitação")
+    st.caption(f"Trilhas de capacitação por perfil para **{nome_empresa}**")
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">GESTÃO & COORDENAÇÃO</div>
+                <div class="metric-value">0%</div>
+                <div class="metric-sub">Trilha para líderes e diretores</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c2:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">PRODUÇÃO & MODELAGEM</div>
+                <div class="metric-value">0%</div>
+                <div class="metric-sub">Trilha prática para projetistas</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c3:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">OBRA & SUPRIMENTOS</div>
+                <div class="metric-value">0%</div>
+                <div class="metric-sub">Visualização IFC e quantitativos</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.info("Aqui ficarão disponíveis as trilhas de aprendizagem, vídeos gravados, guias rápidos e controle de conclusão por colaborador.")
+
+# -------------------------------------------------------------
+# MÓDULO 4: PROJETO PILOTO
+# -------------------------------------------------------------
+elif menu == "🚀 4. Projeto Piloto":
+    st.title("Módulo 4 — Projeto Piloto")
+    st.caption(f"Execução assistida e validação dos fluxos BIM em **{nome_empresa}**")
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">STATUS DO PILOTO</div>
+                <div class="metric-value" style="font-size: 1.35rem;">Planejamento</div>
+                <div class="metric-sub">Definição de escopo e metas</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c2:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">MARCOS CONCLUÍDOS</div>
+                <div class="metric-value">0 / 5</div>
+                <div class="metric-sub">Kickoff ao Handover</div>
+            </div>
+        """, unsafe_allow_html=True)
+    with c3:
+        st.markdown("""
+            <div class="metric-card">
+                <div class="metric-title">PENDÊNCIAS ABERTAS</div>
+                <div class="metric-value">0</div>
+                <div class="metric-sub">Compatibilização & BEP</div>
+            </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.info("Este módulo permitirá acompanhar as etapas do projeto piloto (Kickoff, Modelagem, Coordenação, Compatibilização e Validação Final).")
+
+# -------------------------------------------------------------
+# MÓDULO 5: MONITORAMENTO & KPIS
+# -------------------------------------------------------------
+elif menu == "📈 5. Monitoramento & KPIs":
+    st.title("Módulo 5 — Monitoramento & KPIs")
+    st.caption(f"Acompanhamento contínuo de evolução e conformidade em **{nome_empresa}**")
+
+    if len(avaliacoes) >= 2:
+        df_av = pd.DataFrame(avaliacoes)
+        fig_evo = go.Figure()
+        fig_evo.add_trace(go.Scatter(
+            x=df_av["ciclo"],
+            y=df_av["media_global"],
+            mode="lines+markers",
+            name="Média Global",
+            line=dict(color="#F26419", width=3),
+            marker=dict(size=10)
         ))
-        fig.update_layout(
-            polar=dict(radialaxis=dict(visible=True, range=[0, 40])),
-            showlegend=True,
+        fig_evo.update_layout(
+            title="Evolução da Maturidade BIM por Ciclo",
+            yaxis=dict(range=[0, 40], title="Pontuação (0–40)"),
             paper_bgcolor="#FFFFFF",
             plot_bgcolor="#FFFFFF",
-            margin=dict(l=40, r=40, t=40, b=40),
-            height=430
+            height=380
         )
-        st.plotly_chart(fig, use_container_width=True)
-
-elif menu == "🎯 Identidade & SWOT":
-    st.title("Identidade Estratégica & Análise SWOT")
-    id_atual = empresa_dados.get("identidade_atual", {})
-    id_sug = empresa_dados.get("identidade_sugestao", {})
-    swot = empresa_dados.get("swot", {})
-
-    col_a, col_b = st.columns(2)
-    with col_a:
-        st.subheader("🏛️ Estado Atual")
-        st.markdown(f"**Missão:** {id_atual.get('missao', 'Não definida.')}")
-        st.markdown(f"**Visão:** {id_atual.get('visao', 'Não definida.')}")
-        st.markdown(f"**Valores:**\n\n{id_atual.get('valores', 'Não definidos.')}")
-    with col_b:
-        st.subheader("💡 Estado Proposto (BIM)")
-        st.markdown(f"**Missão:** {id_sug.get('missao', 'Não definida.')}")
-        st.markdown(f"**Visão:** {id_sug.get('visao', 'Não definida.')}")
-        st.markdown(f"**Valores:**\n\n{id_sug.get('valores', 'Não definidos.')}")
-
-    st.markdown("---")
-    st.subheader("📊 Matriz SWOT")
-    sc1, sc2 = st.columns(2)
-    with sc1:
-        st.markdown(f'<div class="swot-card"><div class="swot-title">🟢 Forças</div>{swot.get("forcas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
-        st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="swot-card"><div class="swot-title">🟡 Fraquezas</div>{swot.get("fraquezas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
-    with sc2:
-        st.markdown(f'<div class="swot-card"><div class="swot-title">🔵 Oportunidades</div>{swot.get("oportunidades", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
-        st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="swot-card"><div class="swot-title">🔴 Ameaças</div>{swot.get("ameacas", "-").replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
-
-elif menu == "📁 Documentos (CDE)":
-    st.title("Repositório de Documentos (CDE / ISO 19650)")
-    if not documentos:
-        st.info("Nenhum documento disponível até o momento.")
+        st.plotly_chart(fig_evo, use_container_width=True)
     else:
-        for idx, doc in enumerate(documentos):
-            st.markdown(
-                f"""
-                <div class="doc-box">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                        <strong style="font-size:1.05rem;">📄 {doc.get('titulo', 'Documento')}</strong>
-                        {get_status_badge(doc.get('status', 'Published'))}
-                    </div>
-                    <div style="color:#475569; font-size:0.9rem; margin-top:6px;">{doc.get('subtitulo', '')}</div>
-                    <div style="color:#64748B; font-size:0.8rem; margin-top:8px;">
-                        Categoria: <strong>{doc.get('categoria', 'Geral')}</strong> | Arquivo: <code>{doc.get('nome_arquivo', '')}</code> | Enviado em: {doc.get('data_envio', '-')}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-            conteudo_b64 = doc.get("conteudo_b64", "")
-            if conteudo_b64:
-                st.download_button(
-                    label=f"⬇️ Baixar {doc.get('nome_arquivo', 'arquivo')}",
-                    data=base64.b64decode(conteudo_b64),
-                    file_name=doc.get("nome_arquivo", "documento.pdf"),
-                    key=f"dl_doc_{idx}"
-                )
+        st.info(f"Atualmente há **{len(avaliacoes)}** ciclo(s) avaliado(s). Assim que o segundo ciclo for registrado no painel Admin, o gráfico de evolução comparativa será exibido automaticamente aqui.")
