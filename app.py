@@ -211,13 +211,10 @@ if not st.session_state["usuario_logado"]:
             )
 
         # Texto central acima do login: PGBIM maior e alinhado exato ao subtítulo
-    st.markdown("""
+        st.markdown("""
         <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
-            <div style="display: inline-block;">
+            <div style="display: inline-block; text-align: center;">
                 <h1 style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
                     font-size: 5.2rem;
                     font-weight: 800;
                     line-height: 0.95;
@@ -225,16 +222,17 @@ if not st.session_state["usuario_logado"]:
                     padding: 0;
                     color: #ffffff;
                     text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-                    width: 100%;
-                ">
-                    <span>P</span><span>G</span><span>B</span><span>I</span><span>M</span>
-                </h1>
+                    white-space: nowrap;
+                ">PGBIM</h1>
                 <p style="
                     color: #cbd5e1;
                     font-size: 1.15rem;
                     font-weight: 500;
                     margin: 0;
                     padding: 0;
+                    width: 100%;
+                    text-align: justify;
+                    text-align-last: justify;
                     white-space: nowrap;
                     text-shadow: 0 2px 6px rgba(0,0,0,0.6);
                 ">Sua Plataforma de Gestão BIM</p>
