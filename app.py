@@ -211,11 +211,11 @@ if not st.session_state["usuario_logado"]:
             )
 
         # Texto central acima do login: PGBIM maior e alinhado exato ao subtítulo
-        st.markdown("""
-        <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
-            <div style="display: inline-block; text-align: center;">
+       st.markdown("""
+        <div style="display: flex; justify-content: center; width: 100%; margin-top: 35px; margin-bottom: 25px;">
+            <div style="display: inline-flex; flex-direction: column; align-items: stretch;">
                 <h1 style="
-                    font-size: 5.2rem;
+                    font-size: 4.5rem;
                     font-weight: 800;
                     line-height: 0.95;
                     margin: 0 0 8px 0;
@@ -223,10 +223,11 @@ if not st.session_state["usuario_logado"]:
                     color: #ffffff;
                     text-shadow: 0 2px 10px rgba(0,0,0,0.6);
                     white-space: nowrap;
+                    text-align: center;
                 ">PGBIM</h1>
                 <p style="
                     color: #cbd5e1;
-                    font-size: 1.15rem;
+                    font-size: 1.05rem;
                     font-weight: 500;
                     margin: 0;
                     padding: 0;
