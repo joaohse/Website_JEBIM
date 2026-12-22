@@ -19,7 +19,7 @@ def get_base64_file(caminho):
             return ""
     return ""
 
-icone_favicon = "logopg.png" if os.path.exists("logopg.png") else ("JE.png" if os.path.exists("JE.png") else "🔷")
+icone_favicon = "JE.png" if os.path.exists("JE.png") else "🔷"
 
 # -------------------------------------------------------------
 # CONFIGURAÇÃO DA PÁGINA
@@ -99,9 +99,9 @@ def logout():
     st.session_state["tipo_usuario"] = None
     st.rerun()
 
-# Carrega logopg.png (prioritário) e logo.png (fallback secundário)
-b64_logopg = get_base64_file("logopg.png")
+# Carrega logo.png (João Esteves) e logopg.png (PGBIM)
 b64_logo = get_base64_file("logo.png")
+b64_logopg = get_base64_file("logopg.png")
 
 # -------------------------------------------------------------
 # TELA DE LOGIN COM BACKGROUND EM VÍDEO
@@ -187,9 +187,9 @@ if not st.session_state["usuario_logado"]:
         unsafe_allow_html=True
     )
 
-    # Logo institucional no canto superior esquerdo (se existir logo.png)
-    col_logo, _ = st.columns([1, 4])
-    with col_logo:
+    # Logos alinhados no topo: João Esteves (esquerda) | PGBIM (direita)
+    col_logo_esq, col_espaco, col_logo_dir = st.columns([1.2, 3.6, 1.2])
+    with col_logo_esq:
         if b64_logo:
             st.markdown(
                 f"""
@@ -199,70 +199,24 @@ if not st.session_state["usuario_logado"]:
                 """,
                 unsafe_allow_html=True
             )
+    with col_logo_dir:
+        if b64_logopg:
+            st.markdown(
+                f"""
+                <div style="margin-top: 10px; margin-right: 10px; width: 140px; margin-left: auto;">
+                    <img src="data:image/png;base64,{b64_logopg}" style="width: 100%; height: auto; display: block; filter: invert(1) brightness(1.2);">
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
-    # Cabeçalho centralizado com logopg.png + título/subtítulo enquadrados
-    if b64_logopg:
-        st.markdown(
-            f"""
-            <div style="text-align: center; margin-top: 25px; margin-bottom: 24px;">
-                <div style="display: inline-block; text-align: center;">
-                    <img src="data:image/png;base64,{b64_logopg}" style="max-width: 300px; width: 100%; height: auto; display: block; margin: 0 auto 10px auto;">
-                    <p style="
-                        color: #CBD5E1;
-                        font-size: 0.82rem;
-                        font-weight: 600;
-                        margin: 0;
-                        padding: 0;
-                        width: 100%;
-                        text-align: justify;
-                        text-align-last: justify;
-                        text-transform: uppercase;
-                        letter-spacing: 0.06em;
-                        line-height: 1.2;
-                        text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-                        white-space: nowrap;
-                    ">SUA PLATAFORMA DE GESTÃO BIM</p>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-    else:
-        st.markdown(
-            """
-            <div style="text-align: center; margin-top: 35px; margin-bottom: 28px;">
-                <div style="display: inline-block; text-align: center;">
-                    <h1 style="
-                        font-size: 4.5rem;
-                        font-weight: 900;
-                        letter-spacing: 0.08em;
-                        line-height: 1.0;
-                        margin: 0 0 8px 0;
-                        padding: 0;
-                        color: #FFFFFF;
-                        text-shadow: 0 4px 18px rgba(0,0,0,0.65);
-                        text-transform: uppercase;
-                    ">PGBIM</h1>
-                    <p style="
-                        color: #CBD5E1;
-                        font-size: 0.85rem;
-                        font-weight: 600;
-                        margin: 0;
-                        padding: 0;
-                        width: 100%;
-                        text-align: justify;
-                        text-align-last: justify;
-                        text-transform: uppercase;
-                        letter-spacing: 0.04em;
-                        line-height: 1.2;
-                        text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-                        white-space: nowrap;
-                    ">SUA PLATAFORMA DE GESTÃO BIM</p>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+    # Texto central acima do login (mesmo formato original)
+    st.markdown("""
+        <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
+            <h1 style="font-size: 2.3rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 4px; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);">PGBIM</h1>
+            <p style="color: #cbd5e1; font-size: 1.1rem; margin-top: 0px; text-shadow: 0 2px 6px rgba(0,0,0,0.6);">Sua Plataforma de Gestão BIM</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     c1, c2, c3 = st.columns([1, 1.15, 1])
     with c2:
@@ -468,7 +422,7 @@ if st.session_state["tipo_usuario"] == "admin":
         st.sidebar.markdown(
             f"""
             <div style="text-align: center; padding: 8px 0 16px 0;">
-                <img src="data:image/png;base64,{b64_logopg}" style="max-width: 170px; width: 100%; height: auto;">
+                <img src="data:image/png;base64,{b64_logopg}" style="max-width: 170px; width: 100%; height: auto; filter: invert(1) brightness(1.2);">
             </div>
             """,
             unsafe_allow_html=True
@@ -750,7 +704,7 @@ if b64_logopg:
     st.sidebar.markdown(
         f"""
         <div style="text-align: center; padding: 10px 0 18px 0; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px;">
-            <img src="data:image/png;base64,{b64_logopg}" style="max-width: 175px; width: 100%; height: auto;">
+            <img src="data:image/png;base64,{b64_logopg}" style="max-width: 175px; width: 100%; height: auto; filter: invert(1) brightness(1.2);">
         </div>
         """,
         unsafe_allow_html=True
