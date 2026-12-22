@@ -211,7 +211,7 @@ if not st.session_state["usuario_logado"]:
             )
 
     # Título centralizado e enquadrado exatamente na largura do subtítulo
-        st.markdown(
+            st.markdown(
         """
         <div style="display: flex; justify-content: center; width: 100%; margin-top: 35px; margin-bottom: 25px;">
             <div style="display: inline-flex; flex-direction: column; align-items: stretch;">
@@ -219,7 +219,7 @@ if not st.session_state["usuario_logado"]:
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    font-size: 4.6rem;
+                    font-size: 4.8rem;
                     font-weight: 800;
                     line-height: 0.95;
                     margin: 0 0 8px 0 !important;
