@@ -210,25 +210,29 @@ if not st.session_state["usuario_logado"]:
                 unsafe_allow_html=True
             )
 
-    # Texto central acima do login: PGBIM enquadrado na largura exata do subtítulo
+        # Texto central acima do login: PGBIM maior e alinhado exato ao subtítulo
     st.markdown("""
         <div style="text-align: center; margin-top: 35px; margin-bottom: 25px;">
-            <div style="display: inline-block; text-align: center;">
+            <div style="display: inline-block;">
                 <h1 style="
-                    font-size: 3.3rem;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    font-size: 4.2rem;
                     font-weight: 800;
-                    line-height: 1.0;
-                    margin: 0 0 6px 0;
+                    line-height: 0.95;
+                    margin: 0 0 8px 0;
                     padding: 0;
                     color: #ffffff;
                     text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-                    text-align: justify;
-                    text-align-last: justify;
                     width: 100%;
-                ">PGBIM</h1>
+                ">
+                    <span>P</span><span>G</span><span>B</span><span>I</span><span>M</span>
+                </h1>
                 <p style="
                     color: #cbd5e1;
-                    font-size: 1.1rem;
+                    font-size: 1.15rem;
+                    font-weight: 500;
                     margin: 0;
                     padding: 0;
                     white-space: nowrap;
