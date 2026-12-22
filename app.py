@@ -199,7 +199,7 @@ if not st.session_state["usuario_logado"]:
                 """,
                 unsafe_allow_html=True
             )
-    with col_logo_dir:
+        with col_logo_dir:
         if b64_logopg:
             st.markdown(
                 f"""
@@ -210,8 +210,8 @@ if not st.session_state["usuario_logado"]:
                 unsafe_allow_html=True
             )
 
-    # Título centralizado e enquadrado exatamente na largura do subtítulo
-            st.markdown(
+    # A partir daqui está FORA das colunas (exatamente 4 espaços no início da linha)
+    st.markdown(
         """
         <div style="display: flex; justify-content: center; width: 100%; margin-top: 35px; margin-bottom: 25px;">
             <div style="display: inline-flex; flex-direction: column; align-items: stretch;">
